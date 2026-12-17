@@ -8,7 +8,17 @@
 
 The first milestone is a book you can add and find again after reload. Then the agent completes the remaining actions, tries invalid input and checks the final app. A success toast alone doesn't prove a save. [Try the full brief and eight acceptance checks](examples/one-shot-prototype.md).
 
+> **Real-world A/B check (same reading tracker brief, clean Pi, `gpt-6.3-astra`):** Both runs passed 4/4 of their own tests, but an independent two-tab concurrent write probe exposed **silent data loss** without the workflow (`["Book B"]`, losing `Book A`). With `phu-workflow`, the agent opened only `phu-prototype`, prevented the lost write (`["Book B", "Book A"]` via per-book keys + `storage` sync), added CSP and keyboard focus handling, and explicitly marked visual browser checks as unverified — for **+$0.038** (~$0.203 vs ~$0.165, `n=1`). See details in **Benchmark** below.
+
 “One brief” means one user request, not one model call or guaranteed success. The agent may need an important decision, permission or a missing tool. It should tell you which parts work, which are simulated and which it couldn't check.
+
+## Why teams use phu-workflow
+
+- **Catches real product bugs, not just happy-path tests:** Guides push agents to test reload persistence, multi-tab overwrites, invalid inputs, error recovery and accessibility instead of stopping at green unit tests.
+- **Honest handoffs by default:** Before reporting, the agent tabulates every requirement against actual command or test evidence. Anything it couldn't run (such as a real browser or an independent reviewer) is marked **unverified** or **pending**, never silently passed.
+- **Risk-proportional rigor:** Simple questions stay fast; cosmetic edits stay `Lite`; money, auth, permissions, migrations and ledger logic stay `Strict` even on offline fixtures.
+- **Lean context, portable everywhere:** All 42 specialized guides stay hidden from automatic model invocation (`disable-model-invocation: true`) and load only when needed. Works across Codex, Claude Code, Pi, Antigravity and any Markdown-capable agent.
+- **Transparent about when to skip it:** For a small, single-function Standard fix with a clear spec, running your agent without the skill is cheaper with the same pass rate. Use `phu-workflow` where structure pays off: prototypes, multi-step UI/state flows and high-risk changes.
 
 ## What's included
 
@@ -79,16 +89,31 @@ For a narrower task, invoke a guide by name. These Pi examples work with the cor
 
 ## Benchmark
 
-[Run the 30-case comparison](docs/benchmark.md) with your own model. The default is a dry run. Live trials use paid inference and run generated code; use a disposable environment. A model finishing a turn is not a passing result.
+### Controlled A/B: Reading Tracker prototype (current v2)
 
-[Compare the same prototype brief with and without the workflow](examples/one-shot-prototype.md). The current version has no measured error reduction yet.
+Same prompt ([one-shot prototype brief](examples/one-shot-prototype.md)) run once per arm in a completely clean Pi environment (`--offline --no-extensions --no-skills --no-mcp --no-context-files --no-themes --no-prompt-templates --no-session`, `PI_WORKFLOW=off`) using `openai-codex/gpt-6.3-astra` (`thinking: low`):
 
-Earlier Pi tests found that loading only the entry skill cost less than loading the full package. Both setups cost more than running Pi without skills. These small tests predate the current version.
+| Metric | Clean Pi (no skill) | Clean Pi + `phu-workflow` |
+|---|---:|---:|
+| Elapsed time / Turns / Tool calls | 74.7s / 5 / 4 | 87.2s / 6 / 6 |
+| Total tokens / Estimated USD | 22,930 / $0.1650 | 36,596 / $0.2028 (+$0.038) |
+| Sub-guides opened | None | `phu-prototype` only |
+| Self-written regression tests (`node --test`) | 4/4 passed | 4/4 passed |
+| **Independent 2-tab concurrent write probe** | **FAIL** — `["Book B"]` (`Book A` lost) | **PASS** — `["Book B", "Book A"]` |
+| Additional product quality | Single-array overwrite, no `storage` sync, no CSP, no `:focus-visible`, silent blank-submit | Per-book keys + `window.onstorage`, CSP, `:focus-visible`, focus retention on toggle, preserves input on save error, `Requirement \| Result` table flagging unverified UI |
+
+*Scope note:* Single-run controlled comparison (`n=1`); real browser visual checks were not run on either output. This demonstrates how the workflow prevents realistic failure modes for a small marginal cost, not a statistical guarantee across all tasks.
+
+### Earlier & larger-scale evaluations
+
+- **Partial 30-case comparison (`openai-codex/gpt-6.1-terra`, medium):** Across 23 matched handoffs, the v2 routing cut estimated cost by **~10%** versus the previous workflow version and reduced redundant re-reads of the injected entry skill from **8 to 0**, while passing 16/16 automated fixture checks and flagging pending independent review on all 3 sensitive cases. The two-tab data-loss check added after this checkpoint directly led to the passing result above. [Read the full checkpoint](docs/terra-checkpoint.md).
+- **Personal finance app pilot (original Pi setup):** Scored **92/100** under blind independent grading (19/20 UI/UX, 5/5 accessibility & handoff, 11/11 Node tests). [Read the pilot report](docs/pilot.md).
+- **Run your own comparison:** [30-case benchmark protocol](docs/benchmark.md) (defaults to dry run; live runs use paid inference and execute generated code in a disposable environment).
 
 <details>
-<summary>Historical results, test cases, and cost estimates</summary>
+<summary>Historical Pi cost comparisons (pre-v2)</summary>
 
-These measurements predate the Lite/Standard/Strict tiers and direct guide links. The current version has not been benchmarked.
+These earlier measurements predate the current v2 routing, hidden sub-guides (`disable-model-invocation: true`) and direct guide links. They show why we keep sub-guides hidden and recommend skipping the workflow for tiny single-function fixes.
 
 ### Does loading only the entry skill save money?
 
