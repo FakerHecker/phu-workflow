@@ -8,7 +8,17 @@
 
 Mốc đầu tiên là thêm một cuốn sách, tải lại trang và tìm thấy đúng cuốn đó. Sau đó AI hoàn thiện các thao tác còn lại, thử dữ liệu sai và kiểm tra toàn bộ luồng. Hiện thông báo “Đã lưu” chưa đủ để kết luận dữ liệu được lưu. [Đề bài và 8 bước nghiệm thu](examples/one-shot-prototype.md).
 
+> **Đối chứng A/B thực tế (cùng đề bài ứng dụng theo dõi sách, Pi sạch, `gpt-6.3-astra`):** Cả hai nhánh đều qua 4/4 test tự viết, nhưng khi chạy bài kiểm tra độc lập mở 2 tab thêm sách song song, nhánh không dùng skill **bị mất dữ liệu** (`["Book B"]`, mất `Book A`). Nhánh dùng `phu-workflow` tự mở duy nhất guide `phu-prototype`, **giữ đủ cả 2 quyển** (`["Book B", "Book A"]` nhờ lưu per-book key + đồng bộ `storage`), bổ sung CSP và điều khiển focus bàn phím, đồng thời ghi rõ phần giao diện chưa kiểm trên trình duyệt thật — chỉ tốn thêm **+$0,038** (~$0,203 so với ~$0,165, `n=1`). Xem chi tiết ở mục **Benchmark** bên dưới.
+
 “Một yêu cầu” không có nghĩa là một lượt gọi model hay chắc chắn thành công. AI vẫn phải hỏi khi thiếu quyết định quan trọng hoặc quyền thực hiện, đồng thời báo rõ phần mô phỏng và phần chưa kiểm chứng.
+
+## Vì sao nên dùng phu-workflow?
+
+- **Bắt được lỗi sản phẩm thật, không dừng ở unit test xanh:** Các hướng dẫn buộc AI kiểm tra lưu dữ liệu sau reload, ghi đồng thời 2 tab, đầu vào sai, phục hồi sau lỗi và khả năng truy cập.
+- **Bàn giao trung thực:** Trước khi báo xong, AI lập bảng đối chiếu từng yêu cầu với bằng chứng lệnh/test đã chạy. Phần nào chưa chạy được (như mở trình duyệt thật hoặc gọi reviewer độc lập) phải ghi rõ **chưa kiểm** hoặc **chờ review**, không báo qua loa là đạt.
+- **Kiểm soát theo mức rủi ro:** Câu hỏi thường trả lời thẳng; sửa nhỏ đi luồng `Lite`; các bài liên quan đến tiền, xác thực, phân quyền, migration và sổ cái giữ nguyên mức `Strict` kể cả khi chạy với fixture offline.
+- **Gọn ngữ cảnh, dùng được trên mọi công cụ:** 42 hướng dẫn con ẩn khỏi việc model tự gọi (`disable-model-invocation: true`), chỉ nạp khi thật sự cần. Chạy tốt trên Codex, Claude Code, Pi, Antigravity và các agent đọc Markdown khác.
+- **Minh bạch khi nào KHÔNG cần dùng:** Với sửa lỗi nhỏ mức Standard (một hàm độc lập có SPEC rõ), chạy agent trực tiếp không cần skill rẻ hơn mà kết quả tương đương. `phu-workflow` phát huy rõ nhất cho prototype hoàn chỉnh, luồng UI/trạng thái nhiều bước và thay đổi rủi ro cao.
 
 ## Có sẵn trong mọi bản cài
 
@@ -96,11 +106,31 @@ Bạn chọn model và nhà cung cấp trong công cụ đang dùng. Nếu thi�
 
 ## Benchmark
 
-[Bộ 30 đề và cách chạy](docs/benchmark.md) dùng model bạn chọn. Mặc định chỉ in kế hoạch. Khi chạy thật, hãy dùng môi trường dùng một lần vì model có thể phát sinh phí và thực thi mã vừa tạo. Kết thúc lượt không đồng nghĩa với đạt nghiệm thu.
+### Đối chứng A/B: Prototype ứng dụng theo dõi sách (bản v2 hiện tại)
 
-[Xem cách so sánh cùng một đề bài khi có và không có phu-workflow](examples/one-shot-prototype.md). Chưa có số liệu chứng minh mức giảm lỗi của bản hiện tại.
+Cùng một đề bài ([đề bài one-shot prototype](examples/one-shot-prototype.md)), chạy một lượt mỗi nhánh trong môi trường Pi sạch hoàn toàn (`--offline --no-extensions --no-skills --no-mcp --no-context-files --no-themes --no-prompt-templates --no-session`, `PI_WORKFLOW=off`) với model `openai-codex/gpt-6.3-astra` (`thinking: low`):
 
-Các số liệu dưới đây được đo trước khi chuyển sang ba mức Lite/Standard/Strict và liên kết trực tiếp đến hướng dẫn. Chưa đo lại phiên bản hiện tại.
+| Hạng mục | Pi sạch (không skill) | Pi sạch + `phu-workflow` |
+|---|---:|---:|
+| Thời gian / Lượt / Tool calls | 74,7s / 5 / 4 | 87,2s / 6 / 6 |
+| Tổng tokens / USD ước tính | 22.930 / $0,1650 | 36.596 / $0,2028 (+$0,038) |
+| Guide con đã mở | Không | Chỉ `phu-prototype` |
+| Test hồi quy tự viết (`node --test`) | 4/4 đạt | 4/4 đạt |
+| **Probe độc lập 2 tab ghi song song** | **THẤT BẠI** — `["Book B"]` (mất `Book A`) | **ĐẠT** — `["Book B", "Book A"]` |
+| Chất lượng sản phẩm bổ sung | Ghi đè nguyên mảng, không đồng bộ `storage`, không CSP, không `:focus-visible`, nhập trắng im lặng | Per-book key + `window.onstorage`, có CSP, `:focus-visible`, giữ focus khi toggle, giữ input khi lưu lỗi, bảng `Requirement \| Result` báo rõ UI chưa kiểm trên trình duyệt thật |
+
+*Lưu ý phạm vi:* Đây là phép đối chứng đơn lượt có kiểm soát (`n=1`), chưa mở trình duyệt thật kiểm thị giác hai bản đầu ra. Kết quả cho thấy quy trình ngăn được lỗi mất dữ liệu thực tế với chi phí tăng thêm rất nhỏ, không phải cam kết thống kê cho mọi bài toán.
+
+### Các đánh giá khác và bộ benchmark
+
+- **So sánh bán phần 30 ca (`openai-codex/gpt-6.1-terra`, medium):** Trên 23 ca hoàn tất ở cả 3 nhánh, bản v2 giảm **~10%** chi phí ước tính so với bản trước và giảm số lần đọc thừa skill điều phối đã nạp sẵn từ **8 xuống 0**, đạt 16/16 fixture tự động và gắn cờ chờ review độc lập ở cả 3 ca nhạy cảm. Chính bài kiểm tra 2 tab bổ sung sau đợt đo này đã tạo ra kết quả đạt ở trên. [Xem báo cáo chi tiết](docs/terra-checkpoint.md).
+- **Thử nghiệm ứng dụng tài chính cá nhân (bản Pi ban đầu):** Đạt **92/100** khi chấm mù độc lập (19/20 UI/UX, 5/5 accessibility và bàn giao, 11/11 test Node). [Xem báo cáo pilot](docs/pilot.md).
+- **Tự chạy so sánh trên model của bạn:** [Bộ 30 đề và quy trình chạy](docs/benchmark.md) (mặc định chỉ in kế hoạch; khi chạy thật sẽ tốn phí model và chạy mã vừa tạo trong môi trường dùng một lần).
+
+<details>
+<summary>Số liệu so sánh chi phí lịch sử trên Pi (trước bản v2)</summary>
+
+Các số liệu dưới đây được đo trước khi chuyển sang định tuyến v2, ẩn các hướng dẫn con (`disable-model-invocation: true`) và thêm liên kết trực tiếp. Chúng giải thích vì sao gói ẩn các skill con và khuyến nghị bỏ qua workflow với các bài sửa một hàm đơn giản.
 
 ### Chỉ nạp skill điều phối có tiết kiệm không?
 
@@ -130,6 +160,8 @@ Sáu phiên Pi mới dùng `openai-codex/gpt-6.3-astra` (medium), mỗi cấu h�
 Kiểm tra Node riêng xác nhận gửi lại trong cùng phiên hoặc sau khi nạp lại JSON không cộng tiền hai lần. Bộ lọc giữ thứ tự và trả danh sách rỗng khi không có kết quả. Cả hai bản review đều chỉ đúng hai lỗi ở `cart.js:3`: không xóa được phần tử đầu và xóa nhầm phần tử cuối khi không tìm thấy ID. AI chấm bài đối chiếu nội dung review riêng vì bộ chấm tự động chỉ kiểm tra bản diff không đổi.
 
 Điểm chỉ tính kết quả kỹ thuật. Hai bên đều không được giao việc cho agent khác. phu-workflow báo ca hoàn tiền **còn chờ review độc lập**. Một lượt mỗi ca chưa đủ để kết luận về dự án lớn hoặc chi phí dài hạn.
+
+</details>
 
 ## Tài liệu
 
