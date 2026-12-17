@@ -1,6 +1,7 @@
 ---
 name: phu-animation-performance
 description: Investigate frame drops.
+disable-model-invocation: true
 ---
 
 # Investigate frame drops

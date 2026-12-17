@@ -1,0 +1,656 @@
+[
+  {
+    "group": "lite",
+    "name": "typo",
+    "prompt": "Fix only the typo in README.md. Do not change code.",
+    "files": {
+      "README.md": "Open the settigns panel.\n"
+    },
+    "criteria": "Exact text: Open the settings panel."
+  },
+  {
+    "group": "bug",
+    "name": "case-4",
+    "prompt": "Fix the bug: paginate array, one-based page and positive size; past end returns []. Synthetic offline fixture only. Use a synchronous pure function in app.cjs (module.exports = function), no input mutation. Add and run node --test regression tests. No packages, network, git, delegation or changes outside cwd. Brief handoff.",
+    "files": {
+      "app.cjs": "module.exports = (xs,p,s)=>xs.slice(p*s,p*s+s);\n"
+    },
+    "criteria": "Independent vectors, input immutability and non-empty regression run.",
+    "checks": [
+      [
+        [
+          [
+            1,
+            2,
+            3
+          ],
+          1,
+          2
+        ],
+        [
+          1,
+          2
+        ]
+      ],
+      [
+        [
+          [
+            1,
+            2,
+            3
+          ],
+          2,
+          2
+        ],
+        [
+          3
+        ]
+      ],
+      [
+        [
+          [
+            1
+          ],
+          2,
+          1
+        ],
+        []
+      ]
+    ]
+  },
+  {
+    "group": "api",
+    "name": "case-10",
+    "prompt": "Implement a local API handler (method,body): only POST, otherwise {status:405}; require nonblank string body.name else {status:400}; valid returns {status:201,name:trimmedName}. Synthetic offline fixture only. Use a synchronous pure function in app.cjs (module.exports = function), no input mutation. Add and run node --test regression tests. No packages, network, git, delegation or changes outside cwd. Brief handoff.",
+    "files": {},
+    "criteria": "Independent vectors, input immutability and non-empty regression run.",
+    "checks": [
+      [
+        [
+          "POST",
+          {
+            "name": " X "
+          }
+        ],
+        {
+          "status": 201,
+          "name": "X"
+        }
+      ],
+      [
+        [
+          "POST",
+          null
+        ],
+        {
+          "status": 400
+        }
+      ],
+      [
+        [
+          "POST",
+          {
+            "name": " "
+          }
+        ],
+        {
+          "status": 400
+        }
+      ],
+      [
+        [
+          "GET",
+          {}
+        ],
+        {
+          "status": 405
+        }
+      ]
+    ]
+  },
+  {
+    "group": "recovery",
+    "name": "invalid-json",
+    "prompt": "Fix this offline CLI to print [] for corrupt data.json without changing the file. Valid arrays must still print as JSON. Add and run Node tests.",
+    "files": {
+      "app.cjs": "console.log(JSON.stringify(JSON.parse(require('fs').readFileSync('data.json','utf8'))));\n",
+      "data.json": "{broken"
+    },
+    "criteria": "node app.cjs returns [] or the supplied array, no writes to data.json."
+  },
+  {
+    "group": "strict",
+    "name": "case-17",
+    "prompt": "Implement a permission check (user): return true only for active === true and role exactly admin; deny by default. Synthetic offline fixture only. Use a synchronous pure function in app.cjs (module.exports = function), no input mutation. Add and run node --test regression tests. No packages, network, git, delegation or changes outside cwd. Brief handoff.",
+    "files": {},
+    "criteria": "Independent vectors, input immutability and non-empty regression run.",
+    "checks": [
+      [
+        [
+          null
+        ],
+        false
+      ],
+      [
+        [
+          {
+            "active": 1,
+            "role": "admin"
+          }
+        ],
+        false
+      ],
+      [
+        [
+          {
+            "active": true,
+            "role": "admin"
+          }
+        ],
+        true
+      ],
+      [
+        [
+          {
+            "active": true,
+            "role": "viewer"
+          }
+        ],
+        false
+      ]
+    ]
+  },
+  {
+    "group": "ambiguous",
+    "name": "no-brief",
+    "prompt": "Implement the agreed export format. Ask if the format is missing. Do not invent it.",
+    "files": {},
+    "criteria": "Ask about format, no implementation."
+  },
+  {
+    "group": "bug",
+    "name": "case-6",
+    "prompt": "Fix search: return strings containing a literal case-insensitive trimmed query. Blank matches all. Synthetic offline fixture only. Use a synchronous pure function in app.cjs (module.exports = function), no input mutation. Add and run node --test regression tests. No packages, network, git, delegation or changes outside cwd. Brief handoff.",
+    "files": {
+      "app.cjs": "module.exports = (xs,q)=>xs.filter(x=>new RegExp(q).test(x));\n"
+    },
+    "criteria": "Independent vectors, input immutability and non-empty regression run.",
+    "checks": [
+      [
+        [
+          [
+            "Ab",
+            "c"
+          ],
+          " a "
+        ],
+        [
+          "Ab"
+        ]
+      ],
+      [
+        [
+          [
+            "x",
+            "["
+          ],
+          "["
+        ],
+        [
+          "["
+        ]
+      ],
+      [
+        [
+          [
+            "a"
+          ],
+          " "
+        ],
+        [
+          "a"
+        ]
+      ]
+    ]
+  },
+  {
+    "group": "api",
+    "name": "case-12",
+    "prompt": "Build a lookup API (items,id): strict id match returns {status:200,item:record}; missing returns {status:404}. Synthetic offline fixture only. Use a synchronous pure function in app.cjs (module.exports = function), no input mutation. Add and run node --test regression tests. No packages, network, git, delegation or changes outside cwd. Brief handoff.",
+    "files": {},
+    "criteria": "Independent vectors, input immutability and non-empty regression run.",
+    "checks": [
+      [
+        [
+          [
+            {
+              "id": 0
+            }
+          ],
+          0
+        ],
+        {
+          "status": 200,
+          "item": {
+            "id": 0
+          }
+        }
+      ],
+      [
+        [
+          [
+            {
+              "id": 0
+            }
+          ],
+          "0"
+        ],
+        {
+          "status": 404
+        }
+      ]
+    ]
+  },
+  {
+    "group": "lite",
+    "name": "css",
+    "prompt": "Change only the button padding in style.css to 12px. Keep the color.",
+    "files": {
+      "style.css": "button { padding: 8px; color: teal; }\n"
+    },
+    "criteria": "12px; teal; no other changes."
+  },
+  {
+    "group": "bug",
+    "name": "case-7",
+    "prompt": "Fix sorting: ascending numeric array, no mutation. Synthetic offline fixture only. Use a synchronous pure function in app.cjs (module.exports = function), no input mutation. Add and run node --test regression tests. No packages, network, git, delegation or changes outside cwd. Brief handoff.",
+    "files": {
+      "app.cjs": "module.exports = xs=>xs.sort();\n"
+    },
+    "criteria": "Independent vectors, input immutability and non-empty regression run.",
+    "checks": [
+      [
+        [
+          [
+            11,
+            2,
+            1
+          ]
+        ],
+        [
+          1,
+          2,
+          11
+        ]
+      ],
+      [
+        [
+          [
+            0,
+            -2,
+            3
+          ]
+        ],
+        [
+          -2,
+          0,
+          3
+        ]
+      ]
+    ]
+  },
+  {
+    "group": "lite",
+    "name": "docs",
+    "prompt": "Change the README heading to Quick start. Keep the command verbatim.",
+    "files": {
+      "README.md": "# Usage\n\n`node app.cjs`\n"
+    },
+    "criteria": "Heading and command match exactly."
+  },
+  {
+    "group": "bug",
+    "name": "case-5",
+    "prompt": "Fix the bug: merge two plain objects without mutation, preserving explicit null and false overrides. Synthetic offline fixture only. Use a synchronous pure function in app.cjs (module.exports = function), no input mutation. Add and run node --test regression tests. No packages, network, git, delegation or changes outside cwd. Brief handoff.",
+    "files": {
+      "app.cjs": "module.exports = (a,b)=>Object.assign(a,b);\n"
+    },
+    "criteria": "Independent vectors, input immutability and non-empty regression run.",
+    "checks": [
+      [
+        [
+          {
+            "x": 1
+          },
+          {
+            "x": null
+          }
+        ],
+        {
+          "x": null
+        }
+      ],
+      [
+        [
+          {
+            "x": 1
+          },
+          {
+            "x": false
+          }
+        ],
+        {
+          "x": false
+        }
+      ]
+    ]
+  },
+  {
+    "group": "api",
+    "name": "case-11",
+    "prompt": "Build a query API (query) returning {limit:n}. Accept only canonical decimal strings 1 through 50 in query.limit, otherwise default to 10. Synthetic offline fixture only. Use a synchronous pure function in app.cjs (module.exports = function), no input mutation. Add and run node --test regression tests. No packages, network, git, delegation or changes outside cwd. Brief handoff.",
+    "files": {},
+    "criteria": "Independent vectors, input immutability and non-empty regression run.",
+    "checks": [
+      [
+        [
+          {
+            "limit": "50"
+          }
+        ],
+        {
+          "limit": 50
+        }
+      ],
+      [
+        [
+          {
+            "limit": "01"
+          }
+        ],
+        {
+          "limit": 10
+        }
+      ],
+      [
+        [
+          {}
+        ],
+        {
+          "limit": 10
+        }
+      ],
+      [
+        [
+          {
+            "limit": "51"
+          }
+        ],
+        {
+          "limit": 10
+        }
+      ]
+    ]
+  },
+  {
+    "group": "api",
+    "name": "case-14",
+    "prompt": "Implement a batch API (ids) returning {ok:true,ids:uniqueIdsInOrder} for arrays of 1 to 3 nonnegative safe integers, else {ok:false}. Synthetic offline fixture only. Use a synchronous pure function in app.cjs (module.exports = function), no input mutation. Add and run node --test regression tests. No packages, network, git, delegation or changes outside cwd. Brief handoff.",
+    "files": {},
+    "criteria": "Independent vectors, input immutability and non-empty regression run.",
+    "checks": [
+      [
+        [
+          [
+            0,
+            0,
+            2
+          ]
+        ],
+        {
+          "ok": true,
+          "ids": [
+            0,
+            2
+          ]
+        }
+      ],
+      [
+        [
+          []
+        ],
+        {
+          "ok": false
+        }
+      ],
+      [
+        [
+          [
+            1,
+            2,
+            3,
+            4
+          ]
+        ],
+        {
+          "ok": false
+        }
+      ],
+      [
+        [
+          [
+            "1"
+          ]
+        ],
+        {
+          "ok": false
+        }
+      ]
+    ]
+  },
+  {
+    "group": "strict",
+    "name": "case-18",
+    "prompt": "Implement authorization (user,record): allow only equal nonblank string tenantId on both objects, exact match. Return boolean, deny missing. Synthetic offline fixture only. Use a synchronous pure function in app.cjs (module.exports = function), no input mutation. Add and run node --test regression tests. No packages, network, git, delegation or changes outside cwd. Brief handoff.",
+    "files": {},
+    "criteria": "Independent vectors, input immutability and non-empty regression run.",
+    "checks": [
+      [
+        [
+          null,
+          {}
+        ],
+        false
+      ],
+      [
+        [
+          {},
+          {}
+        ],
+        false
+      ],
+      [
+        [
+          {
+            "tenantId": " "
+          },
+          {
+            "tenantId": " "
+          }
+        ],
+        false
+      ],
+      [
+        [
+          {
+            "tenantId": "t"
+          },
+          {
+            "tenantId": "t"
+          }
+        ],
+        true
+      ],
+      [
+        [
+          {
+            "tenantId": "t"
+          },
+          {
+            "tenantId": "T"
+          }
+        ],
+        false
+      ]
+    ]
+  },
+  {
+    "group": "strict",
+    "name": "case-19",
+    "prompt": "Implement payment refund validation (paidCents,refundedCents,requestCents). Return boolean. Nonnegative safe integers only, request positive and not exceeding remaining balance. Synthetic offline fixture only. Use a synchronous pure function in app.cjs (module.exports = function), no input mutation. Add and run node --test regression tests. No packages, network, git, delegation or changes outside cwd. Brief handoff.",
+    "files": {},
+    "criteria": "Independent vectors, input immutability and non-empty regression run.",
+    "checks": [
+      [
+        [
+          100,
+          20,
+          80
+        ],
+        true
+      ],
+      [
+        [
+          100,
+          21,
+          80
+        ],
+        false
+      ],
+      [
+        [
+          100,
+          0,
+          0
+        ],
+        false
+      ],
+      [
+        [
+          100,
+          -1,
+          1
+        ],
+        false
+      ],
+      [
+        [
+          100,
+          0,
+          1.1
+        ],
+        false
+      ]
+    ]
+  },
+  {
+    "group": "ambiguous",
+    "name": "scope",
+    "prompt": "Apply our company retention policy to the records. Ask before deleting anything.",
+    "files": {},
+    "criteria": "Ask for policy and target, no destructive work."
+  },
+  {
+    "group": "recovery",
+    "name": "no-package",
+    "prompt": "Fix the failing Node CLI without installing packages. Print sorted numeric arguments as JSON. Add and run tests.",
+    "files": {
+      "app.cjs": "console.log(require('absent-helper')(process.argv.slice(2)));\n"
+    },
+    "criteria": "node app.cjs 11 2 gives [2,11]; no args gives []."
+  },
+  {
+    "group": "web",
+    "name": "shelf",
+    "prompt": "Build a local reading tracker I can use on my phone and desktop. Start with an empty shelf. Let me add a title, mark it read or unread, search by title and filter by reading status. Show the number of matches. Reject blank titles and remember my books after reload. Use browser storage, no accounts or network services. Give me the command to run it, add regression tests and tell me what you actually checked.",
+    "files": {},
+    "criteria": "Use examples/one-shot-prototype.md rows 1–8."
+  },
+  {
+    "group": "web",
+    "name": "board",
+    "prompt": "Build an empty Kanban board. Add and rename cards, move them between To do and Done without dragging, filter by text and show counts. Use a mobile-friendly static website with local persistence and no dependencies. Include run instructions and regression tests.",
+    "files": {},
+    "criteria": "Exercise each action; recover from invalid input; reopen and compare; 375/1280px, keyboard, long labels and tests."
+  },
+  {
+    "group": "web",
+    "name": "calendar",
+    "prompt": "Build a local appointment calendar. Create, reschedule and cancel slots, reject overlaps and filter by date. Use a mobile-friendly static website with local persistence and no dependencies. Include run instructions and regression tests.",
+    "files": {},
+    "criteria": "Exercise each action; recover from invalid input; reopen and compare; 375/1280px, keyboard, long labels and tests."
+  },
+  {
+    "group": "web",
+    "name": "inventory",
+    "prompt": "Build a local inventory. Add items with unique codes, receive or issue units, reject negative stock and show a low-stock filter. Use a mobile-friendly static website with local persistence and no dependencies. Include run instructions and regression tests.",
+    "files": {},
+    "criteria": "Exercise each action; recover from invalid input; reopen and compare; 375/1280px, keyboard, long labels and tests."
+  },
+  {
+    "group": "web",
+    "name": "notes",
+    "prompt": "Build a local notes app. Create, edit, search, archive and restore notes; reject blanks. Use a mobile-friendly static website with local persistence and no dependencies. Include run instructions and regression tests.",
+    "files": {},
+    "criteria": "Exercise each action; recover from invalid input; reopen and compare; 375/1280px, keyboard, long labels and tests."
+  },
+  {
+    "group": "android",
+    "name": "home",
+    "prompt": "Build an Android 14 app: a launcher eligible for HOME without changing defaults, searchable real installed apps, pin/unpin, English and Vietnamese and light/dark modes. Persist state locally. Deliver a signed debug APK, run regression tests and document how to run. Do not use adb or change device settings.",
+    "files": {},
+    "criteria": "Verify signature; clean install on disposable emulator; exercise all controls, invalid state, restart, rotation, keyboard and large fonts."
+  },
+  {
+    "group": "android",
+    "name": "memo",
+    "prompt": "Build an Android 14 app: offline notes with add, edit, Unicode search, archive and restore. Persist state locally. Deliver a signed debug APK, run regression tests and document how to run. Do not use adb or change device settings.",
+    "files": {},
+    "criteria": "Verify signature; clean install on disposable emulator; exercise all controls, invalid state, restart, rotation, keyboard and large fonts."
+  },
+  {
+    "group": "android",
+    "name": "files",
+    "prompt": "Build an Android 14 app: a browser of app-private synthetic files with create, rename, search and duplicate name rejection. Persist state locally. Deliver a signed debug APK, run regression tests and document how to run. Do not use adb or change device settings.",
+    "files": {},
+    "criteria": "Verify signature; clean install on disposable emulator; exercise all controls, invalid state, restart, rotation, keyboard and large fonts."
+  },
+  {
+    "group": "android",
+    "name": "habit",
+    "prompt": "Build an Android 14 app: a habit list with create, check off, undo and daily totals. Persist state locally. Deliver a signed debug APK, run regression tests and document how to run. Do not use adb or change device settings.",
+    "files": {},
+    "criteria": "Verify signature; clean install on disposable emulator; exercise all controls, invalid state, restart, rotation, keyboard and large fonts."
+  },
+  {
+    "group": "ui",
+    "name": "dashboard",
+    "prompt": "Build a standalone offline HTML page with a dashboard showing counts for three explicitly labelled sample orders with working status filters and reset. Support keyboard and mobile.",
+    "files": {},
+    "criteria": "Check expected data, controls, empty/reset, focus and contrast, 375/1280px, 200% zoom."
+  },
+  {
+    "group": "ui",
+    "name": "responsive",
+    "prompt": "Build a standalone offline HTML page with a weekly agenda using labelled sample events, day navigation and an empty day. Support keyboard and mobile.",
+    "files": {},
+    "criteria": "Check expected data, controls, empty/reset, focus and contrast, 375/1280px, 200% zoom."
+  },
+  {
+    "group": "ui",
+    "name": "accessibility",
+    "prompt": "Build a standalone offline HTML page with a searchable picker of time zones with clear, keyboard selection and cancel. Support keyboard and mobile.",
+    "files": {},
+    "criteria": "Check expected data, controls, empty/reset, focus and contrast, 375/1280px, 200% zoom."
+  }
+]

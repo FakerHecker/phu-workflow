@@ -1,6 +1,7 @@
 ---
 name: phu-accessibility
 description: Audit a user journey for accessibility.
+disable-model-invocation: true
 ---
 
 # Audit a user journey for accessibility

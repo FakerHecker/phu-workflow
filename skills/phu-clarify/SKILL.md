@@ -1,6 +1,7 @@
 ---
 name: phu-clarify
 description: Resolve a requirement that changes the outcome.
+disable-model-invocation: true
 ---
 
 # Resolve a requirement that changes the outcome

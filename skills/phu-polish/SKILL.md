@@ -1,6 +1,7 @@
 ---
 name: phu-polish
 description: Remove visual noise from an existing page.
+disable-model-invocation: true
 ---
 
 # Remove visual noise from an existing page

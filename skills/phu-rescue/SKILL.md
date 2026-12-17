@@ -1,6 +1,7 @@
 ---
 name: phu-rescue
 description: Triage a fragile project without rewriting it.
+disable-model-invocation: true
 ---
 
 # Triage a fragile project without rewriting it

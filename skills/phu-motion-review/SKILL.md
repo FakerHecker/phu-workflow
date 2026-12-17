@@ -1,6 +1,7 @@
 ---
 name: phu-motion-review
 description: Review motion and interaction timing.
+disable-model-invocation: true
 ---
 
 # Review motion and interaction timing

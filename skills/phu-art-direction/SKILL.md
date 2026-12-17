@@ -1,6 +1,7 @@
 ---
 name: phu-art-direction
 description: Develop an original page concept.
+disable-model-invocation: true
 ---
 
 # Develop an original page concept

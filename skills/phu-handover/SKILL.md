@@ -1,6 +1,7 @@
 ---
 name: phu-handover
 description: Prepare a reproducible project handoff.
+disable-model-invocation: true
 ---
 
 # Prepare a reproducible project handoff

@@ -1,6 +1,7 @@
 ---
 name: phu-browser
 description: Verify an interaction in a real browser.
+disable-model-invocation: true
 ---
 
 # Verify an interaction in a real browser

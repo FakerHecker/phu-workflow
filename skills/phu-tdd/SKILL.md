@@ -1,6 +1,7 @@
 ---
 name: phu-tdd
 description: Build a feature in verified increments.
+disable-model-invocation: true
 ---
 
 # Build a feature in verified increments

@@ -1,6 +1,7 @@
 ---
 name: phu-loop-guard
 description: Stop repeated unsuccessful fixes.
+disable-model-invocation: true
 ---
 
 # Stop repeated unsuccessful fixes

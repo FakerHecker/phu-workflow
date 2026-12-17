@@ -1,6 +1,7 @@
 ---
 name: phu-minimal
 description: Reduce scope to a maintainable first version.
+disable-model-invocation: true
 ---
 
 # Reduce scope to a maintainable first version

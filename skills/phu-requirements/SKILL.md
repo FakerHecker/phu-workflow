@@ -1,6 +1,7 @@
 ---
 name: phu-requirements
 description: Turn a business request into acceptance examples.
+disable-model-invocation: true
 ---
 
 # Turn a business request into acceptance examples

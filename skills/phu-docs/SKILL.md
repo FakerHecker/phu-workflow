@@ -1,6 +1,7 @@
 ---
 name: phu-docs
 description: Write documentation for a specific reader.
+disable-model-invocation: true
 ---
 
 # Write documentation for a specific reader

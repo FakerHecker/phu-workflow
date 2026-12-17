@@ -1,6 +1,7 @@
 ---
 name: phu-onboard
 description: Understand an existing repository before changing it.
+disable-model-invocation: true
 ---
 
 # Understand an existing repository before changing it

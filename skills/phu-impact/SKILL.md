@@ -1,6 +1,7 @@
 ---
 name: phu-impact
 description: Check downstream effects before landing a change.
+disable-model-invocation: true
 ---
 
 # Check downstream effects before landing a change

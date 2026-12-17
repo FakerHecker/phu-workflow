@@ -1,6 +1,7 @@
 ---
 name: phu-visual-reference
 description: Extract reusable patterns from a supplied reference.
+disable-model-invocation: true
 ---
 
 # Extract reusable patterns from a supplied reference

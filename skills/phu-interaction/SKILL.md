@@ -1,6 +1,7 @@
 ---
 name: phu-interaction
 description: Polish a control across input methods.
+disable-model-invocation: true
 ---
 
 # Polish a control across input methods

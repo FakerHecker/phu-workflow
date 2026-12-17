@@ -1,6 +1,7 @@
 ---
 name: phu-metadata
 description: Validate search and sharing metadata.
+disable-model-invocation: true
 ---
 
 # Validate search and sharing metadata

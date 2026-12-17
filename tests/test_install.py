@@ -1,3 +1,4 @@
+import csv
 import re
 import subprocess
 import sys
@@ -21,11 +22,11 @@ class PackageTest(unittest.TestCase):
 
     def test_source(self):
         self.check_links(ROOT)
-        self.assertEqual(len(list(ROOT.glob("skills/*/SKILL.md"))), 39)
+        self.assertEqual(len(list(ROOT.glob("skills/*/SKILL.md"))), 43)
 
     def test_profiles(self):
         with tempfile.TemporaryDirectory() as tmp:
-            for profile, count in [("core", 14), ("frontend", 29), ("project", 24), ("full", 39)]:
+            for profile, count in [("core", 18), ("frontend", 33), ("project", 28), ("full", 43)]:
                 dest = Path(tmp) / ("skills " + profile)
                 result = self.run_cli(dest, "--profile", profile)
                 self.assertEqual(result.returncode, 0, result.stderr)
@@ -34,10 +35,53 @@ class PackageTest(unittest.TestCase):
                 entry = Path("phu-workflow/SKILL.md")
                 self.assertEqual((dest / entry).read_bytes(), (ROOT / "skills" / entry).read_bytes())
                 self.check_links(dest)
+                routes = (dest / entry).read_text(encoding="utf-8")
+                for requirement in ("isolated demo", "synthetic, disposable data", "without real financial",
+                                    "real integrations, credentials, users or data", "retain Strict",
+                                    "must not invoke a reviewer", "hand the final diff",
+                                    "Strict gate blocked", "do not override its gate"):
+                    self.assertIn(requirement, routes)
+                prototype = (dest / "phu-prototype/SKILL.md").read_text(encoding="utf-8")
+                for requirement in ("observable acceptance criteria", "lasting user value",
+                                    "before and after polish", "requested breakpoints",
+                                    "keyboard and accessibility", "multiple tabs", "unverified checks"):
+                    self.assertIn(requirement, prototype)
+                for guide in ("phu-prototype", "phu-ui-ux", "phu-antislop", "phu-backend"):
+                    self.assertIn(f"../{guide}/SKILL.md", routes)
+                    self.assertTrue((dest / guide / "SKILL.md").is_file())
+                for resource in ("phu-ui-ux/colors.csv", "phu-ui-ux/palette.py",
+                                 "phu-ui-ux/LICENSE-ui-ux-pro-max", "phu-antislop/LICENSE-antislop"):
+                    self.assertEqual((dest / resource).read_bytes(), (ROOT / "skills" / resource).read_bytes())
+                catalog = (dest / "phu-workflow/catalog.md").read_text(encoding="utf-8")
+                self.assertEqual(set(re.findall(r"^- \[(phu-[a-z-]+)\]", catalog, re.M)),
+                                 {p.parent.name for p in dest.glob("*/SKILL.md")} - {"phu-workflow"})
                 for path in dest.glob("*/SKILL.md"):
                     doc = path.read_text(encoding="utf-8")
                     self.assertTrue(doc.startswith("---\nname: " + path.parent.name + "\ndescription: "))
                     self.assertIn("\n---\n", doc)
+
+    def test_offline_palette(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            dest = Path(tmp) / "app"
+            result = self.run_cli(dest, "--host", "portable", "--profile", "core")
+            self.assertEqual(result.returncode, 0, result.stderr)
+            ui = dest / "agent-guides/skills/phu-ui-ux"
+            with (ui / "colors.csv").open(encoding="utf-8", newline="") as data:
+                rows = list(csv.DictReader(data))
+            self.assertEqual(len(rows), 194)
+            for row in rows:
+                self.assertTrue(row["Product Type"])
+                for field in ("Background", "Foreground", "Primary", "On Primary", "Accent",
+                              "On Accent", "Muted", "Muted Foreground"):
+                    self.assertRegex(row[field], "^#[0-9a-fA-F]{6}$")
+            cmd = [sys.executable, "-I", str(ui / "palette.py")]
+            hit = subprocess.run(cmd + ["TRACKER reading"], cwd=tmp, capture_output=True, text=True)
+            self.assertEqual(hit.returncode, 0, hit.stderr)
+            self.assertIn("Book & Reading Tracker", hit.stdout)
+            self.assertIn("#FFFBEB / #0F172A  17.22:1", hit.stdout)
+            miss = subprocess.run(cmd + ["unmatched-product-123"], cwd=tmp, capture_output=True, text=True)
+            self.assertNotEqual(miss.returncode, 0)
+            self.assertIn("No product match", miss.stderr)
 
     def test_project_hosts(self):
         for host, folder in [('codex', '.agents'), ('claude', '.claude'), ('antigravity', '.agents'),

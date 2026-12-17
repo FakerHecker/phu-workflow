@@ -5,6 +5,10 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent
 ENTRY = "phu-workflow"
+RESOURCES = {
+    "phu-ui-ux": ("colors.csv", "palette.py", "LICENSE-ui-ux-pro-max"),
+    "phu-antislop": ("LICENSE-antislop",),
+}
 HOSTS = {"codex": ".agents", "claude": ".claude", "antigravity": ".agents",
          "pi": ".pi", "portable": "agent-guides"}
 
@@ -21,8 +25,9 @@ def bundle(profile):
             continue
         selected.append(section)
         for name in re.findall(r"^- \[(phu-[a-z-]+)\]", section, re.M):
-            path = name + "/SKILL.md"
-            files[path] = (source / path).read_bytes()
+            for filename in ("SKILL.md", *RESOURCES.get(name, ())):
+                path = f"{name}/{filename}"
+                files[path] = (source / path).read_bytes()
     files[ENTRY + "/catalog.md"] = "\n## ".join(selected).encode()
     return files
 

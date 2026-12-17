@@ -1,6 +1,7 @@
 ---
 name: phu-responsive
 description: Test responsive layout across breakpoints.
+disable-model-invocation: true
 ---
 
 # Test responsive layout across breakpoints

@@ -1,6 +1,7 @@
 ---
 name: phu-product
 description: Evaluate a proposed feature.
+disable-model-invocation: true
 ---
 
 # Evaluate a proposed feature

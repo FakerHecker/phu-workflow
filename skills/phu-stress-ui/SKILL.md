@@ -1,6 +1,7 @@
 ---
 name: phu-stress-ui
 description: Find layout failures with hostile content.
+disable-model-invocation: true
 ---
 
 # Find layout failures with hostile content

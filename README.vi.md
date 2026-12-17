@@ -2,20 +2,28 @@
 
 [English](README.md) · **Tiếng Việt** · [MIT](LICENSE)
 
-**Giúp AI hiểu yêu cầu, viết code và kiểm tra xem thay đổi có hoạt động đúng trước khi bàn giao.**
+**Từ một yêu cầu đến prototype chạy được.** phu-workflow hướng dẫn trợ lý lập trình chọn luồng cần làm trước, nối giao diện với xử lý thật và kiểm tra kết quả trước khi bàn giao.
 
-```text
-Hiểu yêu cầu       →  Thực hiện       →  Kiểm chứng
-Làm rõ nghiệp vụ      Viết code          Thử luồng thật
-Lập kế hoạch          Sửa lỗi            Review độc lập
-Đánh giá rủi ro       Thêm test          Báo kết quả
-```
+> Dùng phu-workflow tạo ứng dụng theo dõi sách trên điện thoại và máy tính. Cho phép thêm sách, đánh dấu đã đọc, tìm kiếm và lọc theo trạng thái. Không nhận tên sách trống. Tải lại trang vẫn còn dữ liệu. Chạy thử và báo rõ phần đã kiểm tra.
 
-## Tại sao cần phu-workflow?
+Mốc đầu tiên là thêm một cuốn sách, tải lại trang và tìm thấy đúng cuốn đó. Sau đó AI hoàn thiện các thao tác còn lại, thử dữ liệu sai và kiểm tra toàn bộ luồng. Hiện thông báo “Đã lưu” chưa đủ để kết luận dữ liệu được lưu. [Đề bài và 8 bước nghiệm thu](examples/one-shot-prototype.md).
 
-Sửa một dòng CSS và sửa lỗi hoàn tiền hai lần có đáng tốn cùng một khoản kiểm thử? Với CSS, hãy kiểm tra màn hình bị ảnh hưởng. Với hoàn tiền, phải thử gửi lại yêu cầu sau khi mất kết nối và xác nhận số dư chỉ thay đổi một lần.
+“Một yêu cầu” không có nghĩa là một lượt gọi model hay chắc chắn thành công. AI vẫn phải hỏi khi thiếu quyết định quan trọng hoặc quyền thực hiện, đồng thời báo rõ phần mô phỏng và phần chưa kiểm chứng.
 
-phu-workflow hướng dẫn AI chỉ đọc tài liệu liên quan, chọn cách kiểm tra theo rủi ro và dừng khi sửa mãi không được. Mục tiêu là giảm **chi phí cho mỗi việc đạt yêu cầu**. Xem cách đo ở mục **Benchmark**.
+## Có sẵn trong mọi bản cài
+
+- [Prototype](skills/phu-prototype/SKILL.md): xác định việc người dùng cần làm, dựng một luồng hoạt động trước khi mở rộng.
+- [UI/UX](skills/phu-ui-ux/SKILL.md): chọn bố cục, kiểu chữ và cặp màu. Tra 194 bảng màu của UI/UX Pro Max ngay trên máy bằng `python skills/phu-ui-ux/palette.py "reading tracker"`.
+- [Anti-slop](skills/phu-antislop/SKILL.md): rà nội dung bịa đặt, trang trí thừa và nút bấm không hoạt động. Cho phép dữ liệu mẫu có ghi chú rõ.
+- [Backend](skills/phu-backend/SKILL.md): kiểm tra đầu vào, lưu dữ liệu, xử lý lỗi và thử lại khi cần.
+
+Chỉ cần trợ lý lập trình và model đang dùng. Bốn hướng dẫn trên không đòi cài thêm bộ thiết kế, extension Pi hay khóa API riêng.
+
+## Thử ngay không cần cài đặt
+
+Giải nén ZIP, giữ nguyên các thư mục con và gửi cho trợ lý có quyền đọc tệp:
+
+> Đọc và áp dụng `<đường-dẫn-phu-workflow>/skills/phu-workflow/SKILL.md`. Tạo ứng dụng theo dõi sách có tìm kiếm, trạng thái đã đọc và lưu dữ liệu sau khi tải lại. Chạy thử và báo phần chưa kiểm.
 
 ## Bạn muốn làm gì?
 
@@ -43,7 +51,7 @@ Dùng Python 3.9+ từ thư mục chứa `install.py`. Thay `PROJECT` bằng đ�
 | Codex | `python install.py PROJECT --host codex` | `$phu-workflow` rồi nhập yêu cầu |
 | Claude Code | `python install.py PROJECT --host claude` | `/phu-workflow` |
 | Antigravity | `python install.py PROJECT --host antigravity` | Yêu cầu dùng skill `phu-workflow` |
-| Pi | `python install.py PROJECT --host pi --with-pi` | `/skill:phu-workflow` và `/workflow status` |
+| Pi | `python install.py PROJECT --host pi` | `/skill:phu-workflow` |
 | Agent khác | `python install.py PROJECT --host portable` | Dùng câu lệnh bên dưới |
 
 > Đọc và áp dụng `agent-guides/skills/phu-workflow/SKILL.md` cho yêu cầu sau. Chỉ mở hướng dẫn liên quan. Nếu thiếu công cụ kiểm tra, báo rõ phần chưa kiểm. Yêu cầu: …
@@ -52,14 +60,16 @@ Không cần Python nếu agent đọc được thư mục mã nguồn: chỉ đ
 
 Codex và Antigravity dùng chung `.agents/skills` nên chỉ cài một lần trong cùng dự án. Claude Code dùng `.claude/skills`, Pi dùng `.pi/skills`. Nếu phiên bản của bạn đọc đường dẫn khác, truyền thẳng thư mục skill, ví dụ `python install.py PROJECT/.agent/skills`. Trình cài từ chối tên đã tồn tại, không sửa luật dự án.
 
-**Chỉ Pi:** bỏ `--with-pi` nếu chỉ muốn skill. Muốn cài cho tài khoản Pi, dùng `python install.py ~/.pi/agent/skills --with-pi`. Đọc mã trước khi cho phép chạy extension. Không nạp hai extension cùng đăng ký `/workflow`. Xem [chế độ, quota và giới hạn](docs/architecture.md). Các agent khác dùng hướng dẫn Markdown, không tự có checkpoint hay vòng sửa của Pi.
+Gọi `phu-workflow` tường minh. 42 skill con bị ẩn khỏi việc model tự gọi; skill điều phối sẽ mở chúng khi cần, và bạn vẫn gọi riêng được theo tên. Với sửa lỗi nhỏ mức Standard, như một hàm có SPEC rõ, hãy chạy agent không kèm skill: trong thử nghiệm, skill làm tăng chi phí mà chất lượng không đổi.
+
+**Chỉ Pi:** không khuyến nghị mặc định, vì trong các lần so sánh trên Pi, extension làm tăng chi phí mà chưa cho kết quả tốt hơn. Nếu vẫn muốn, thêm `--with-pi` ngay lần cài đầu để dùng extension theo dõi kiểm thử. Mở phiên mới và chạy `/workflow status`. Muốn cài cho tài khoản Pi, dùng `python install.py ~/.pi/agent/skills --with-pi`. Đọc mã trước khi cho phép chạy extension. Không nạp hai extension cùng đăng ký `/workflow`. Xem [chế độ, quota và giới hạn](docs/architecture.md). Các agent khác dùng hướng dẫn Markdown, không tự có checkpoint hay vòng sửa của Pi.
 
 | Thêm vào lệnh cài | Nội dung ngoài skill điều phối |
 |---|---|
-| `--profile core` | 13 hướng dẫn lập trình |
+| `--profile core` | 17 hướng dẫn cốt lõi |
 | `--profile frontend` | Core và 15 hướng dẫn giao diện |
 | `--profile project` | Core và 10 hướng dẫn dự án |
-| `--profile full` (mặc định) | Cả 38 hướng dẫn |
+| `--profile full` (mặc định) | Cả 42 hướng dẫn |
 
 ## Workflow
 
@@ -67,12 +77,13 @@ Với câu hỏi đơn giản, AI trả lời trực tiếp, không mở danh m�
 
 | Mức rủi ro | Ví dụ | Cần kiểm tra |
 |---|---|---|
-| Rất thấp | Sửa lỗi chính tả không đổi hành vi | Đối chiếu phần thay đổi cuối với yêu cầu |
-| Thấp | Sửa tài liệu | Đối chiếu bản cuối với yêu cầu |
-| Trung bình | Sửa giỏ hàng | Thử thêm luồng thật và một trường hợp biên |
-| Cao | Hoàn tiền, phân quyền | Kiểm tra thêm quy tắc nghiệp vụ và review độc lập |
+| Lite | Sửa chính tả, tài liệu, CSS nhỏ không đổi hành vi | Đối chiếu phần thay đổi cuối với yêu cầu |
+| Standard | Sửa giỏ hàng, CRUD, API | Thêm test hồi quy và đối chiếu kết quả với yêu cầu |
+| Strict | Hoàn tiền, phân quyền, migration, dữ liệu khó phục hồi | Thử luồng thật và một trường hợp biên, kiểm tra quy tắc nghiệp vụ và review độc lập |
 
-Sau mỗi lần sửa, AI phải kiểm tra lại. Chỉ thử sửa tiếp khi có kiểm tra thất bại hoặc đã tái hiện lỗi và có giả thuyết mới. Giới hạn là một vòng sửa thêm ở mức rất thấp và thấp, hai vòng ở mức khác. Thiếu bằng chứng thì kiểm chứng, không sửa thêm. Nếu bị chặn, AI báo lý do. Skill chỉ hướng dẫn AI; ứng dụng chạy AI quyết định có tự gọi thêm lượt hay không.
+Với ứng dụng mới, hãy chạy từ điểm vào của người dùng, thử luồng chính, lỗi và phục hồi, sau đó mở lại dữ liệu đã lưu. Thử dữ liệu mẫu an toàn trước khi kết luận chưa kiểm được. Độ phức tạp không làm giảm mức rủi ro hay cấp thêm quyền. Không cần nạp hướng dẫn backend chỉ để lưu một tùy chọn cục bộ.
+
+Sau mỗi lần sửa, AI phải kiểm tra lại. Chỉ thử sửa tiếp khi có kiểm tra thất bại hoặc đã tái hiện lỗi và có giả thuyết mới. Giới hạn là một vòng sửa thêm ở mức Lite, hai vòng ở mức khác. Thiếu bằng chứng thì kiểm chứng, không sửa thêm. Nếu bị chặn, AI báo lý do. Skill chỉ hướng dẫn AI; ứng dụng chạy AI quyết định có tự gọi thêm lượt hay không.
 
 ## Model và quyền
 
@@ -85,7 +96,11 @@ Bạn chọn model và nhà cung cấp trong công cụ đang dùng. Nếu thi�
 
 ## Benchmark
 
-Các số liệu dưới đây được đo trước khi thêm mức rất thấp và liên kết trực tiếp đến hướng dẫn. Chưa đo lại phiên bản hiện tại.
+[Bộ 30 đề và cách chạy](docs/benchmark.md) dùng model bạn chọn. Mặc định chỉ in kế hoạch. Khi chạy thật, hãy dùng môi trường dùng một lần vì model có thể phát sinh phí và thực thi mã vừa tạo. Kết thúc lượt không đồng nghĩa với đạt nghiệm thu.
+
+[Xem cách so sánh cùng một đề bài khi có và không có phu-workflow](examples/one-shot-prototype.md). Chưa có số liệu chứng minh mức giảm lỗi của bản hiện tại.
+
+Các số liệu dưới đây được đo trước khi chuyển sang ba mức Lite/Standard/Strict và liên kết trực tiếp đến hướng dẫn. Chưa đo lại phiên bản hiện tại.
 
 ### Chỉ nạp skill điều phối có tiết kiệm không?
 
@@ -118,8 +133,8 @@ Kiểm tra Node riêng xác nhận gửi lại trong cùng phiên hoặc sau khi
 
 ## Tài liệu
 
-[Cài đặt](install.py) · [Quy trình](skills/phu-workflow/SKILL.md) · [38 hướng dẫn](skills/phu-workflow/catalog.md) · [Model và quyền](docs/architecture.md) · [Kiểm thử, cập nhật và gỡ cài đặt](docs/architecture.md)
+[Cài đặt](install.py) · [Quy trình](skills/phu-workflow/SKILL.md) · [42 hướng dẫn](skills/phu-workflow/catalog.md) · [Model và quyền](docs/architecture.md) · [Kiểm thử, cập nhật và gỡ cài đặt](docs/architecture.md)
 
 ## Nguồn gốc và ghi nhận
 
-phu-workflow đúc kết cách tác giả làm việc với Pi. Bộ công cụ gốc có dùng [mattpocock/skills](https://github.com/mattpocock/skills), [emilkowalski/skills](https://github.com/emilkowalski/skills) và [chrome-devtools-axi](https://github.com/kunchenguid/chrome-devtools-axi). Các hướng dẫn trong bản chia sẻ được viết mới, không phân phối lại các bộ skill đó. [Nguồn và phạm vi giấy phép](THIRD-PARTY-NOTICES.md).
+Gói này có dữ liệu bảng màu từ UI/UX Pro Max và một số quy tắc biên soạn từ Anti-slop. Mỗi nguồn có thông báo MIT riêng. [Nguồn, tác giả và phạm vi giấy phép](THIRD-PARTY-NOTICES.md).

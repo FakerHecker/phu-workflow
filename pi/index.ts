@@ -1,6 +1,6 @@
 import type { ExtensionAPI, ExtensionContext } from '@earendil-works/pi-coding-agent';
 import { Type } from 'typebox';
-import { Gate, fingerprint, isQuestion, validSnapshot, type Mode, type Snapshot } from './gate.ts';
+import { Gate, fingerprint, requestText, routeOf, normalizeRisk, t, validSnapshot, type Mode, type Snapshot } from './gate.ts';
 
 const checkpoint = 'phu-workflow-v1';
 const modes: Mode[] = ['off', 'manual', 'warn', 'auto', 'autopilot'];
@@ -59,32 +59,34 @@ export default function workflow(pi: ExtensionAPI) {
       const action = args.trim() || 'status';
       const notice = (s: string) => ctx.ui.notify(s, 'info');
       if (action === 'stop') {
-        if (!gate || ctx.isIdle()) return notice('No workflow is running.');
+        if (!gate || ctx.isIdle()) return notice(t('No workflow is running.', 'Không có lượt workflow đang chạy.'));
         gate.blocked = true;
         ctx.abort();
-        return notice('Stop requested. Edits are not reverted.');
+        return notice(t('Stop requested. Edits are not reverted.', 'Đã yêu cầu dừng lượt hiện tại. Không hoàn tác thay đổi.'));
       }
       if (action === 'status') {
         const s = !gate && !last ? latest(ctx) : undefined;
-        const status = s ? `${s.stage} · ${s.risk} · ${s.rounds} rounds · ${s.gaps.join(', ')}` : 'No checkpoint.';
+        const status = s ? `${s.stage} · ${normalizeRisk(s.risk)} · ${s.rounds} ${t('rounds', 'vòng')} · ${s.gaps.join(', ')}` : t('No checkpoint.', 'Chưa có checkpoint.');
         return notice(`${mode} · ${gate?.report() ?? (last || status)}`);
       }
-      if (!ctx.isIdle()) return notice('Wait for this turn or use /workflow stop.');
+      if (!ctx.isIdle()) return notice(t('Wait for this turn or use /workflow stop.', 'Chờ lượt hiện tại kết thúc hoặc dùng /workflow stop.'));
       if (modes.includes(action as Mode)) {
         mode = action as Mode;
         gate = undefined;
-        return notice(`Workflow: ${mode} for this session.`);
+        return notice(t(`Workflow: ${mode} for this session.`, `Workflow: ${mode} trong phiên này.`));
       }
       if (action !== 'resume') return notice(usage);
       const s = latest(ctx);
       if (!s || s.stage === 'done' || !['auto','autopilot'].includes(mode))
-        return notice('Resume needs auto/autopilot and an unfinished checkpoint on this session branch, directory and model.');
+        return notice(t('Resume needs auto/autopilot and an unfinished checkpoint on this session branch, directory and model.',
+          'Cần checkpoint chưa xong, đúng phiên, nhánh, thư mục và model, ở auto/autopilot.'));
       if (!ctx.model || !ctx.isProjectTrusted() || quota(ctx) === 0 || ctx.hasPendingMessages())
-        return notice('Check model, project trust, quota and queue before resuming.');
-      if (s.failures >= 2 || s.rounds >= (s.risk === 'low' ? 1 : 2))
-        return notice('Retry limit reached. Diagnose before a new request.');
+        return notice(t('Check model, project trust, quota and queue before resuming.', 'Chưa thể tiếp tục: kiểm tra model, quyền dự án, quota và hàng đợi.'));
+      if (s.failures >= 2 || s.rounds >= (normalizeRisk(s.risk) === 'lite' ? 1 : 2))
+        return notice(t('Retry limit reached. Diagnose before a new request.', 'Đã chạm giới hạn. Cần đánh giá nguyên nhân và yêu cầu mới.'));
       pi.sendMessage({ customType: 'workflow-resume', display: true,
-        content: 'Resume the previous request. Recheck scope, permissions, quota, diff and tests. Ask if context is missing. Do not reuse evidence or approvals.' }, { triggerTurn: true });
+        content: t('Resume the previous request. Recheck scope, permissions, quota, diff and tests. Ask if context is missing. Do not reuse evidence or approvals.',
+          'Tiếp tục yêu cầu trước trong nhánh này. Trước khi sửa, xác minh lại yêu cầu gốc, quyền, quota, diff và trạng thái test. Nếu thiếu ngữ cảnh thì hỏi. Không dùng lại bằng chứng hoặc quyền duyệt cũ.') }, { triggerTurn: true });
     },
   });
   pi.on('before_agent_start', (e, ctx) => {
@@ -92,7 +94,7 @@ export default function workflow(pi: ExtensionAPI) {
     // Pi prepends the entire guide (including high-risk examples) to /skill requests.
     let request = '';
     if (e.messageType === 'user') {
-      request = e.prompt.replace(/^<skill name="phu-workflow" location="[^"]*">[\s\S]*?\n<\/skill>\s*/, '');
+      request = requestText(e.prompt);
       gate = new Gate(request);
     } else if (e.message.customType === 'workflow-resume') {
       const s = latest(ctx);
@@ -104,20 +106,29 @@ export default function workflow(pi: ExtensionAPI) {
     saved = '';
     reason = '';
     if (mode === 'manual') return;
-    if (gate.readOnly && e.messageType === 'user') return;
-    if (mode === 'auto' && gate.risk !== 'high' && e.messageType === 'user') {
-      if (isQuestion(request)) return;
-      const fields = gate.risk === 'low' ? 'check, scope' : 'check, scope, behavior';
+    const route = e.messageType === 'user' ? routeOf(request) : undefined;
+    if (route === 'answer' || route === 'read-only') return;
+    if (mode === 'auto' && route && route !== 'strict') {
+      if (route === 'lite') return;
+      const journey = route === 'complex'
+        ? t(' Run the entry point, failure/recovery and reopen saved state. Use safe fixtures before marking checks unknown.',
+            ' Chạy luồng chính, thử lỗi và phục hồi, mở lại dữ liệu. Thử dữ liệu mẫu an toàn trước khi báo chưa kiểm.')
+        : '';
       return { message: { customType: 'workflow-policy', display: false,
-        content: `After edits: workflow_check(${fields}), passing evidence only. External edit: report changedPath immediately. Blocked: blocked=true. No Git/migration self-approval.` } };
+        content: t('Standard: batch checks. After edits workflow_check(behavior, scope, check unless recorded). No Git/migration self-approval.',
+          'Standard: kiểm thử và đối chiếu yêu cầu. Sau sửa workflow_check(behavior, scope, check nếu chưa ghi nhận). Không tự duyệt Git/migration.') + journey } };
     }
-    const plan = mode === 'autopilot' ? ' Plan, inspect the diff and verify acceptance.' : '';
+    const plan = mode === 'autopilot' ? t(' Plan, inspect the diff and verify acceptance.', ' Lập kế hoạch, kiểm diff và nghiệm thu.') : '';
     return { message: { customType: 'workflow-policy', display: false,
-      content: `Workflow ${mode} (${gate.risk}).${plan} After final edit: workflow_check with passing evidence; report changedPath immediately for external edits. High: phu-production-gaps and authorized independent review. Missing permission, quota, model, environment or clarification: blocked=true and report. Never self-approve Git/migrations.` } };
+      content: `Workflow ${mode} (${gate.risk}).${plan} ` + t('After final edit: workflow_check with passing evidence; report changedPath immediately for external edits. Strict: phu-production-gaps, phu-real-test and authorized independent review. Without review delegation permission, continue safe authorized implementation and tests; hand off the final diff for review, then set blocked=true and report review pending. Other missing permission, quota, model, environment or clarification: block affected work, set blocked=true and report. Never self-approve Git/migrations.',
+        'Sau sửa cuối: workflow_check với bằng chứng đạt; ngoài edit/write báo changedPath ngay. Strict: phu-production-gaps (phát hiện lỗi và phục hồi dữ liệu), phu-real-test, review độc lập theo quyền. Thiếu quyền giao review: tiếp tục triển khai và kiểm thử an toàn trong phạm vi được phép; bàn giao diff cuối để review, sau đó đặt blocked=true và báo chờ review. Thiếu quyền khác, quota, model, môi trường hoặc cần hỏi: chặn phần bị ảnh hưởng, đặt blocked=true và báo thiếu. Không tự duyệt Git/migration.') } };
   });
   pi.on('tool_result', e => {
     if (!gate) return;
-    if (e.toolName === 'bash') gate.testResult(String(e.input.command ?? ''), e.isError);
+    if (e.toolName === 'bash') {
+      const output = e.content.map(part => part.type === 'text' ? part.text : '').join('\n');
+      gate.testResult(String(e.input.command ?? ''), e.isError, output);
+    }
     if (!e.isError && (e.toolName === 'edit' || e.toolName === 'write')) gate.edit(String(e.input.path ?? ''));
     if (e.isError && (e.toolName === 'subagent' || e.toolName.endsWith('delegate_task'))) gate.blocked = true;
   });
@@ -130,25 +141,25 @@ export default function workflow(pi: ExtensionAPI) {
   });
   pi.registerTool({
     name: 'workflow_check', label: 'Workflow',
-    description: 'Check gaps. Report only passing evidence. changedPath resets evidence after external edits. blocked stops automatic continuation. repair requests a safe in-scope fix for a reproduced failure.',
+    description: 'Passing evidence only. External edit: changedPath immediately resets checks. Blocker: blocked=true stops retries. repair: reproduced in-scope failure only.',
     parameters: Type.Object({
       changedPath: Type.Optional(Type.String()), highRisk: Type.Optional(Type.Boolean()),
       blocked: Type.Optional(Type.Boolean()), repair: Type.Optional(Type.Boolean()),
-      check: Type.Optional(Type.String({ description: 'Check command and observed result' })),
-      behavior: Type.Optional(Type.String({ description: 'Environment, action, expected and observed outcome' })),
-      scope: Type.Optional(Type.String({ description: 'Acceptance criteria matched to outcomes' })),
+      check: Type.Optional(Type.String({ description: 'Command, exit, assertions unless auto-recorded' })),
+      behavior: Type.Optional(Type.String({ description: 'Environment, action, expected vs actual' })),
+      scope: Type.Optional(Type.String({ description: 'Criteria vs results' })),
     }),
     async execute(_id, params) {
       const { changedPath, highRisk, blocked, repair, ...evidence } = params;
       if (gate) {
         if (changedPath) gate.edit(changedPath);
-        if (highRisk) gate.risk = 'high';
+        if (highRisk) gate.risk = 'strict';
         if (blocked) gate.blocked = true;
         if (repair) { gate.active = true; gate.repair = true; }
         else if (evidence.check?.trim()) gate.repair = false;
         if (Object.keys(evidence).length) gate.record(evidence);
       }
-      return { content: [{ type: 'text', text: gate?.report() ?? 'Workflow inactive.' }], details: {} };
+      return { content: [{ type: 'text', text: gate?.report() ?? t('Workflow inactive.', 'Workflow không hoạt động.') }], details: {} };
     },
   });
 
@@ -172,19 +183,22 @@ export default function workflow(pi: ExtensionAPI) {
     const next = gate.next(mode);
     if (!next) return;
     const left = quota(ctx);
-    if (!ctx.model || key(ctx) !== sessionKey || !ctx.isProjectTrusted()) reason = 'Check model and project trust.';
-    else if (left === undefined) reason = 'Five-hour quota unknown.';
-    else if (left === 0) reason = 'Five-hour quota exhausted.';
+    if (!ctx.model || key(ctx) !== sessionKey || !ctx.isProjectTrusted()) reason = t('Check model and project trust.', 'Kiểm tra model và quyền dự án.');
+    else if (left === undefined) reason = t('Five-hour quota unknown.', 'Chưa xác minh quota 5h.');
+    else if (left === 0) reason = t('Five-hour quota exhausted.', 'Đã hết quota 5h.');
     if (reason) {
       gate.blocked = true;
       return;
     }
     gate.rounds++;
     const entry = draft('running');
-    const action = next === 'repair' ? 'Reproduce, diagnose, fix narrowly if safe and rerun the failing case.' : 'Verify missing evidence only. Stay in scope.';
+    const action = next === 'repair'
+      ? t('Reproduce, diagnose, fix narrowly if safe and rerun the failing case.', 'Tái hiện, tìm nguyên nhân, sửa tối thiểu nếu an toàn, chạy lại đúng ca lỗi.')
+      : t('Verify missing evidence only. Stay in scope.', 'Chỉ kiểm chứng các mục thiếu, không mở rộng phạm vi.');
     return { entries: [...e.entries, ...(entry ? [entry] : []), {
       type: 'custom_message' as const, customType: 'workflow-next', display: false,
-      content: `Round ${gate.rounds}. ${action} ${gate.report()}. No self-approval or retry without permission and new evidence. Set blocked and explain blockers. Update workflow_check before finishing.`,
+      content: t(`Round ${gate.rounds}. ${action} ${gate.report()}. No self-approval or retry without permission and new evidence. Set blocked and explain blockers. Update workflow_check before finishing.`,
+        `Vòng ${gate.rounds}. ${action} ${gate.report()}. Không tự duyệt, không lặp khi thiếu quyền hoặc bằng chứng mới. Nếu bị chặn, đặt blocked và báo lý do. Cập nhật workflow_check trước khi kết thúc.`),
     }], continue: true };
   });
   pi.on('agent_settled', (e, ctx) => {
@@ -199,8 +213,8 @@ export default function workflow(pi: ExtensionAPI) {
     const entry = draft(paused ? 'paused' : 'done');
     gate = undefined;
     if (entry) pi.appendEntry(entry.customType, entry.data);
-    if (paused && current.failures >= 2) reason = 'Two failed checks. Stop and diagnose.';
-    last = `${paused ? 'Paused' : 'Evidence recorded'} · ${current.rounds} rounds · ${current.report()} ${reason}`.trim();
+    if (paused && current.failures >= 2) reason = t('Two failed checks. Stop and diagnose.', 'Hai lần kiểm tra lỗi. Dừng để đánh giá nguyên nhân.');
+    last = `${paused ? t('Paused', 'Tạm dừng') : t('Evidence recorded', 'Đủ khai báo')} · ${current.rounds} ${t('rounds', 'vòng')} · ${current.report()} ${reason}`.trim();
     if (ctx.hasUI && paused && mode !== 'manual') ctx.ui.notify(last, 'warning');
   });
 }

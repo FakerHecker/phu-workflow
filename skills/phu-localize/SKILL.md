@@ -1,6 +1,7 @@
 ---
 name: phu-localize
 description: Narrow a regression to a component.
+disable-model-invocation: true
 ---
 
 # Narrow a regression to a component

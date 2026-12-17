@@ -1,8 +1,13 @@
 # Task guides
 
-Only open the guides needed for this request. The core install omits frontend and project guides.
+Only open the guides needed for this request. The core install omits specialist frontend and project guides.
 
 ## core
+
+- [phu-prototype](../phu-prototype/SKILL.md) — Turn one brief into a runnable prototype and exercise it.
+- [phu-ui-ux](../phu-ui-ux/SKILL.md) — Design the user journey, layout, type and colors for a screen.
+- [phu-antislop](../phu-antislop/SKILL.md) — Catch misleading copy, visual clutter and controls that do nothing.
+- [phu-backend](../phu-backend/SKILL.md) — Check API behavior, writes, retries and persistence.
 
 - [phu-clarify](../phu-clarify/SKILL.md) — Resolve a requirement that changes the outcome.
 - [phu-diagnose](../phu-diagnose/SKILL.md) — Trace incorrect behavior to its cause.

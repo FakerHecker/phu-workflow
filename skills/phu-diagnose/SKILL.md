@@ -1,6 +1,7 @@
 ---
 name: phu-diagnose
 description: Trace incorrect behavior to its cause.
+disable-model-invocation: true
 ---
 
 # Trace incorrect behavior to its cause

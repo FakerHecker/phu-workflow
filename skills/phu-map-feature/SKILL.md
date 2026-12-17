@@ -1,6 +1,7 @@
 ---
 name: phu-map-feature
 description: Plan a change across multiple modules.
+disable-model-invocation: true
 ---
 
 # Plan a change across multiple modules

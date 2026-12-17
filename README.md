@@ -1,91 +1,94 @@
 # phu-workflow
 
-**English** · [Tiếng Việt](README.vi.md) · [MIT](LICENSE)
+[Tiếng Việt](README.vi.md) · [Skill catalog](skills/phu-workflow/catalog.md) · [MIT license](LICENSE)
 
-**Help your coding agent understand the request, write code and verify the result before handoff.**
+**Give your coding agent one brief for a working prototype.** phu-workflow helps it decide what to build first, connect the interface to real behavior and check the result before handoff.
 
-```text
-Understand      →  Build          →  Verify
-Clarify            Implement         Try the real user path
-Plan               Fix bugs          Get independent review
-Assess risk        Add tests         Report evidence
-```
+> Use phu-workflow to build a local reading tracker. Let me add books, mark them read, search and filter them on my phone or desktop. Reject blank titles. Keep my books after reload. Run it and tell me what you verified.
 
-## Why phu-workflow?
+The first milestone is a book you can add and find again after reload. Then the agent completes the remaining actions, tries invalid input and checks the final app. A success toast alone doesn't prove a save. [Try the full brief and eight acceptance checks](examples/one-shot-prototype.md).
 
-Should a CSS fix cost as much to verify as a duplicate refund? For CSS, inspect the affected screen. For refunds, retry after a dropped connection and confirm the balance changed only once.
+“One brief” means one user request, not one model call or guaranteed success. The agent may need an important decision, permission or a missing tool. It should tell you which parts work, which are simulated and which it couldn't check.
 
-phu-workflow tells the agent to read only relevant guides, scale checks to the risk and stop repeated fixes. The goal is a lower **cost per accepted task**. See **Benchmark** below.
+## What's included
 
-## What do you want to do?
+- [Prototype](skills/phu-prototype/SKILL.md): identify the user's goal and build a working path before adding screens.
+- [UI/UX](skills/phu-ui-ux/SKILL.md): choose a layout, type hierarchy and color pairs. Search 194 UI/UX Pro Max palettes offline with `python skills/phu-ui-ux/palette.py "reading tracker"`.
+- [Anti-slop](skills/phu-antislop/SKILL.md): catch invented claims, decorative clutter and controls that don't do what they promise. Labeled sample data is fine.
+- [Backend](skills/phu-backend/SKILL.md): check validation, persistence, failure and retries when the task needs them.
 
-These Pi examples assume a full install. Use `/skill:phu-workflow` for the whole process or call a guide directly for just that step. In other hosts, select the skill by name.
+These four guides come with every profile. No separate design package, API key or Pi extension is needed for them. You still need a coding agent and its model. The workflow also handles bug fixes, feature work and read-only reviews.
 
-| Goal | Pi command |
-|---|---|
-| Build a feature | `/skill:phu-workflow Filter orders by status.` |
-| Plan first | `/skill:phu-workflow Plan checkout. Do not edit files.` |
-| Diagnose a bug | `/skill:phu-diagnose Why does refresh empty the cart?` |
-| Review code | `/skill:phu-review Compare this branch with main. Cite regressions by line.` |
-| Verify behavior | `/skill:phu-real-test Try valid and invalid passwords in a browser.` |
-| Assess risk | `/skill:phu-production-gaps What happens if a refund request is sent twice?` |
-| Explore a project | `/skill:phu-onboard Find the entry point and test commands.` |
-| Plan a screen | `/skill:phu-frontend Lay out the orders page for mobile.` |
-| Define requirements | `/skill:phu-requirements Write acceptance criteria for order cancellation.` |
-| Triage a project | `/skill:phu-rescue Identify fragile modules before proposing a rewrite.` |
+## Try it without installing
 
-## Install
+Clone this repository or extract the ZIP. If your agent can read the folder, give it the path to [the entry skill](skills/phu-workflow/SKILL.md) along with your task:
 
-Run from the extracted package with Python 3.9+. Replace `PROJECT` with your project directory. Choose **one** command. Add `--dry-run` to preview or `--profile core` for a smaller coding set.
+> Follow `<path-to-phu-workflow>/skills/phu-workflow/SKILL.md`. Build a local reading tracker with search, read status and persistence after reload. Run it and report any unverified behavior.
 
-| Host | Command | In a new session |
-|---|---|---|
-| Codex | `python install.py PROJECT --host codex` | `$phu-workflow` followed by the task |
-| Claude Code | `python install.py PROJECT --host claude` | `/phu-workflow` |
-| Antigravity | `python install.py PROJECT --host antigravity` | Ask to use the `phu-workflow` skill |
-| Pi | `python install.py PROJECT --host pi --with-pi` | `/skill:phu-workflow` and `/workflow status` |
-| Other agents | `python install.py PROJECT --host portable` | Use the prompt below |
+Keep the skill folders together so the agent can follow links to individual guides.
 
-> Read and follow `agent-guides/skills/phu-workflow/SKILL.md` for this task. Open only relevant guides. Report checks you cannot run. Task: …
+## Install in a project
 
-No Python needed if the agent can read the checkout: point it to `skills/phu-workflow/SKILL.md` and keep sibling directories together. For text-only agents, paste the entry file and relevant guides. Instructions alone cannot run checks.
+From the phu-workflow folder, run **one** command with Python 3.9 or later. Replace `PROJECT` with the path to the project where you want to use the skills. Add `--dry-run` to preview the destination.
 
-Codex and Antigravity share `.agents/skills`; install once per project. Claude Code uses `.claude/skills`, Pi uses `.pi/skills`. If your version reads a different directory, pass it directly, e.g. `python install.py PROJECT/.agent/skills`. Existing names are refused. No project rules are edited.
+| Agent | Install | Start a new session and try |
+| --- | --- | --- |
+| Codex | `python install.py PROJECT --host codex` | `$phu-workflow Fix removal of the first cart item.` |
+| Claude Code | `python install.py PROJECT --host claude` | `/phu-workflow Review this branch against main.` |
+| Pi | `python install.py PROJECT --host pi` | `/skill:phu-workflow Add a status filter to orders.` |
+| Antigravity | `python install.py PROJECT --host antigravity` | `Use phu-workflow to plan the checkout page.` |
+| Other agents | `python install.py PROJECT --host portable` | `Follow agent-guides/skills/phu-workflow/SKILL.md to review this branch.` |
 
-**Pi only:** omit `--with-pi` for skills alone. For a user install use `python install.py ~/.pi/agent/skills --with-pi`. Inspect the code before trusting an extension. Do not load two extensions registering `/workflow`. See [modes, quota and limits](docs/architecture.md). Other hosts get Markdown guidance, not Pi checkpoints or automatic retries.
+Codex and Antigravity share `.agents/skills`, so install only once if you use both. Claude Code uses `.claude/skills` and Pi uses `.pi/skills`. For a custom directory, use `python install.py PROJECT/path/to/skills` without `--host`. The installer refuses to overwrite existing skills and leaves project rules alone.
 
-| Add to the install command | Included guides, plus the entry skill |
-|---|---|
-| `--profile core` | 13 coding guides |
-| `--profile frontend` | Core + 15 frontend guides |
-| `--profile project` | Core + 10 project guides |
-| `--profile full` (default) | All 38 guides |
+Invoke phu-workflow explicitly. The 42 guides are hidden from automatic model invocation; the entry skill links to them when needed, and you can still call one by name. For a small Standard fix, such as one function with a clear spec, run the agent without the skill: in our tests it cost more without improving results.
 
-## Workflow
+The default install includes the entry skill and all 42 guides. For a smaller install, append `--profile core` (17 guides), `--profile frontend` (core plus 15 UI guides), or `--profile project` (core plus 10 project guides).
 
-For a simple question, answer directly without opening the catalog or running implementation checks. If the request also includes edits, use the highest risk across the request and affected files.
+### Optional Pi extension
 
-| Risk | Example | Required checks |
-|---|---|---|
-| Tiny | Correct a typo without changing behavior | Inspect the final diff against the request |
-| Low | Edit documentation | Check the final version against the request |
-| Medium | Fix a shopping cart | Also exercise the real user path and an edge case |
-| High | Refunds, permissions | Also verify business rules and get independent review |
+Not recommended by default: in our Pi comparisons the extension added cost without measurably better results. If you want Pi to track verification during a session anyway, add `--with-pi` to the Pi command **on the first install**. For a user-wide installation instead, run `python install.py ~/.pi/agent/skills --with-pi`.
 
-Every edit invalidates earlier evidence. Retry only when a check fails or you reproduce a defect and have a new hypothesis. Allow at most one extra repair round for Tiny/Low and two otherwise. If evidence is missing, verify rather than edit. Report blockers. The skill guides the agent; the host controls automatic retries.
+Review the [extension code](pi/index.ts) before enabling it. Load only one extension that registers `/workflow`. In a new session, run `/workflow status`. See [runtime limits, updates, and removal](docs/architecture.md).
 
-## Models and permissions
+## What the agent checks
 
-| Role | Responsibility |
-|---|---|
-| Main model | Plan, implement and report what was verified |
-| Independent reviewer | Inspect the final high-risk change when authorized |
+Questions get a direct answer. Planning and review requests stay read-only. For edits, the agent uses the highest risk it finds in the request or affected files. Each level includes the checks above it.
 
-Choose your provider and model in your host. Without an authorized reviewer, review stays **pending**. The optional Pi extension does not launch reviewers, install Git hooks or grant permissions.
+| Risk | Example | What to verify |
+| --- | --- | --- |
+| Lite | Correct a typo, update installation instructions | Inspect the final diff against the request. Run the documented command if there is one. |
+| Standard | Fix the cart | Add regression coverage and match the result to the request. |
+| Strict | Prevent duplicate refunds | Try the normal path and an edge case through the app. Confirm a retry changes the balance only once. Request independent review of the final diff. |
+
+For a new app, start it as a user would. Check the main action, a failure and recovery, and reopen saved state. Try safe fixtures before marking a check unverified. This extra depth does not lower the risk tier or give the agent new permissions. Skip unrelated guides: a local preference alone doesn't need the backend guide.
+
+After another edit, the agent must repeat the relevant checks. It should only retry a fix when it has observed a failure and has a new explanation to test. The limit is one extra repair for Lite changes and two for Standard or Strict.
+
+Your host controls tool access and model selection. If independent review isn't authorized or available, the agent must mark it **pending**. The Pi extension doesn't launch reviewers or grant permissions.
+
+## Use a single guide
+
+For a narrower task, invoke a guide by name. These Pi examples work with the core profile. A standalone guide only applies the workflow rules it explicitly references.
+
+- `/skill:phu-diagnose Why does refreshing the page empty the cart?`
+- `/skill:phu-review Compare this branch with main. Don't edit files.`
+- `/skill:phu-real-test Try removing the first and last items in a browser.`
+
+[Browse all guides](skills/phu-workflow/catalog.md) · [Read the workflow rules](skills/phu-workflow/SKILL.md) · [Inspect the installer](install.py)
 
 ## Benchmark
 
-These measurements predate the Tiny tier and direct guide links. The current version has not been benchmarked.
+[Run the 30-case comparison](docs/benchmark.md) with your own model. The default is a dry run. Live trials use paid inference and run generated code; use a disposable environment. A model finishing a turn is not a passing result.
+
+[Compare the same prototype brief with and without the workflow](examples/one-shot-prototype.md). The current version has no measured error reduction yet.
+
+Earlier Pi tests found that loading only the entry skill cost less than loading the full package. Both setups cost more than running Pi without skills. These small tests predate the current version.
+
+<details>
+<summary>Historical results, test cases, and cost estimates</summary>
+
+These measurements predate the Lite/Standard/Strict tiers and direct guide links. The current version has not been benchmarked.
 
 ### Does loading only the entry skill save money?
 
@@ -116,10 +119,8 @@ Separate Node checks covered refund retries in memory and after JSON reload, fil
 
 Scores reflect task behavior only. Neither setup could delegate. phu-workflow flagged the refund fix as **pending independent review**. A single run per task cannot establish long-term costs or results on larger projects.
 
-## Documentation
-
-[Install](install.py) · [Workflow rules](skills/phu-workflow/SKILL.md) · [38 guides](skills/phu-workflow/catalog.md) · [Models and permissions](docs/architecture.md) · [Testing, updates and removal](docs/architecture.md)
+</details>
 
 ## Credits
 
-phu-workflow grew out of the author's Pi setup, which includes [mattpocock/skills](https://github.com/mattpocock/skills), [emilkowalski/skills](https://github.com/emilkowalski/skills) and [chrome-devtools-axi](https://github.com/kunchenguid/chrome-devtools-axi). The guides here were written for this package and do not redistribute those skills. [Sources and license boundaries](THIRD-PARTY-NOTICES.md).
+The package includes palette data from UI/UX Pro Max and selected guidance adapted from Anti-slop. Both have their own MIT notices. [Sources, credits and scope](THIRD-PARTY-NOTICES.md).

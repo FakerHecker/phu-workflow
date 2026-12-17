@@ -1,6 +1,7 @@
 ---
 name: phu-production-gaps
 description: Check high-risk changes before editing and at handoff.
+disable-model-invocation: true
 ---
 
 # Check high-risk changes before editing and at handoff

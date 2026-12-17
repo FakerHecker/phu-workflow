@@ -1,6 +1,7 @@
 ---
 name: phu-simplify
 description: Reduce unnecessary code without changing behavior.
+disable-model-invocation: true
 ---
 
 # Reduce unnecessary code without changing behavior

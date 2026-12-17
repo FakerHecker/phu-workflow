@@ -1,6 +1,7 @@
 ---
 name: phu-implement-ui
 description: Implement an approved visual specification.
+disable-model-invocation: true
 ---
 
 # Implement an approved visual specification

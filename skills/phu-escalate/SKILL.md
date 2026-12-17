@@ -1,6 +1,7 @@
 ---
 name: phu-escalate
 description: Hand off a persistent blocker.
+disable-model-invocation: true
 ---
 
 # Hand off a persistent blocker

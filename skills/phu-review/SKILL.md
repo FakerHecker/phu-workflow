@@ -1,6 +1,7 @@
 ---
 name: phu-review
 description: Review a patch without editing it.
+disable-model-invocation: true
 ---
 
 # Review a patch without editing it

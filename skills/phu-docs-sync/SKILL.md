@@ -1,6 +1,7 @@
 ---
 name: phu-docs-sync
 description: Keep documentation aligned with changing modules.
+disable-model-invocation: true
 ---
 
 # Keep documentation aligned with changing modules

@@ -1,6 +1,7 @@
 ---
 name: phu-scroll
 description: Build a scroll-driven section with a fallback.
+disable-model-invocation: true
 ---
 
 # Build a scroll-driven section with a fallback
